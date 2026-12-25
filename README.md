@@ -9,6 +9,12 @@ A modern, full-stack business management application for Mehedi Thai Aluminium &
 ## 📋 Features
 
 - 🔐 **Secure Authentication** - Login system with session management
+- 👥 **User Management** - Complete role-based access control system
+  - Create unlimited users
+  - Assign custom permissions to each user
+  - 4 user roles: Admin, Manager, Staff, User
+  - 11 permission controls for different features
+  - Active/inactive user status
 - 📦 **Product Management** - Add, edit, delete products with stock tracking
 - 👥 **Customer Management** - Maintain customer database
 - 🧾 **Invoice Generation** - Create and manage invoices with automatic numbering
@@ -17,6 +23,7 @@ A modern, full-stack business management application for Mehedi Thai Aluminium &
 - 📊 **Dashboard** - Business overview and analytics
 - 🖨️ **Print Support** - Print-ready invoice and quotation templates
 - 📱 **Responsive Design** - Works on desktop, tablet, and mobile
+- 🔒 **Permission-Based UI** - Sidebar shows only authorized features
 
 ## 🛠️ Tech Stack
 
@@ -127,7 +134,23 @@ After first deployment, create a user in MongoDB:
 ```json
 {
   "username": "Admin",
-  "pass": "your_password"
+  "pass": "your_password",
+  "fullName": "Admin User",
+  "role": "admin",
+  "permissions": {
+    "dashboard": true,
+    "products": true,
+    "addProduct": true,
+    "customers": true,
+    "addCustomer": true,
+    "invoices": true,
+    "createInvoice": true,
+    "quotations": true,
+    "createQuotation": true,
+    "dueList": true,
+    "users": true
+  },
+  "isActive": true
 }
 ```
 
@@ -135,8 +158,11 @@ After first deployment, create a user in MongoDB:
 - Username: `Admin`
 - Password: `your_password`
 
+**After login:** Admin can create more users from User Management page.
+
 ## 📚 Documentation
 
+- **[USER_MANAGEMENT_GUIDE.md](./USER_MANAGEMENT_GUIDE.md)** - Complete user management and permissions guide
 - **[VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md)** - Complete Vercel deployment guide
 - **[ENV_SETUP.md](./ENV_SETUP.md)** - Environment variables setup
 - **[QUICK_SETUP.md](./QUICK_SETUP.md)** - First time user creation guide
