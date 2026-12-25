@@ -59,8 +59,11 @@ Configuration সেট করার পর Vercel স্বয়ংক্র�
 
 ```
 Mehedi-Thai-Aluminium-Glass/
+├── api/                     # Backend API (Vercel Serverless Function)
+│   ├── index.js            # Main API handler
+│   └── package.json        # API dependencies
 ├── dist/                    # Build output (Vercel এ deploy হবে)
-├── server/                  # Backend API (Vercel Serverless Function)
+├── server/                  # Local development server (not used in Vercel)
 │   └── index.js
 ├── src/                     # React frontend source
 ├── vercel.json             # Vercel configuration
