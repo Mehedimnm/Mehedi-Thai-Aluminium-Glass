@@ -167,6 +167,40 @@ app.get('/api', (req, res) => {
     res.json({ status: 'OK', message: 'API is running' });
 });
 
+// Setup endpoint - Create first user (TEMPORARY - Remove after first use)
+app.post('/api/setup', async (req, res) => {
+    try {
+        // Check if user already exists
+        const existingUser = await UserModel.findOne({ username: 'Admin' });
+        
+        if (existingUser) {
+            return res.json({ 
+                status: 'Info', 
+                message: 'User already exists',
+                user: { username: existingUser.username }
+            });
+        }
+
+        // Create new user
+        const newUser = await UserModel.create({
+            username: 'Admin',
+            pass: '@Nijhum@12'
+        });
+
+        res.json({ 
+            status: 'Success', 
+            message: 'User created successfully!',
+            user: { username: newUser.username }
+        });
+    } catch (error) {
+        console.error('Setup error:', error);
+        res.status(500).json({ 
+            status: 'Error', 
+            error: error.message 
+        });
+    }
+});
+
 // Login API
 app.post('/api/login', async (req, res) => {
     try {
