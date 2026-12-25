@@ -3,7 +3,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Ruler, Calculator, AlertTriangle, CheckCircle, Maximize2, 
-    ArrowUpDown, ArrowLeftRight, RefreshCw, TrendingUp, X, Edit3
+    ArrowUpDown, ArrowLeftRight, RefreshCw, TrendingUp
 } from 'lucide-react';
 
 const WindowMeasurement = () => {
@@ -12,42 +12,15 @@ const WindowMeasurement = () => {
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [hoveredSection, setHoveredSection] = useState(null); // Track hover on window sections
-    const [showModal, setShowModal] = useState(false);
-    const [modalType, setModalType] = useState(null); // 'height' or 'length'
-    const [tempValue, setTempValue] = useState('');
 
-    // Open modal to input measurement
-    const openMeasurementModal = (type) => {
-        setModalType(type);
-        setTempValue(type === 'height' ? height : length);
-        setShowModal(true);
-    };
-
-    // Save measurement from modal
-    const saveMeasurement = () => {
-        if (!tempValue || parseFloat(tempValue) <= 0) {
-            return;
-        }
-        
-        if (modalType === 'height') {
-            setHeight(tempValue);
-        } else {
-            setLength(tempValue);
-        }
-        
-        setShowModal(false);
-        setTempValue('');
-    };
-
-    // Auto calculate when both values are set
-    const handleCalculate = async () => {
+    const handleCalculate = async (e) => {
+        e.preventDefault();
         setError(null);
         setResult(null);
 
         // Validation
         if (!height || !length) {
-            setError('Please enter both Height and Length by clicking on the window');
+            setError('Please enter both Height and Length');
             return;
         }
 
@@ -90,13 +63,6 @@ const WindowMeasurement = () => {
         }
     };
 
-    // Auto calculate when both measurements are entered
-    React.useEffect(() => {
-        if (height && length && parseFloat(height) > 0 && parseFloat(length) > 0) {
-            handleCalculate();
-        }
-    }, [height, length]);
-
     const handleReset = () => {
         setHeight('');
         setLength('');
@@ -130,7 +96,7 @@ const WindowMeasurement = () => {
                     <p className="text-sm font-bold text-slate-500">{unit}</p>
                 </div>
                 {pieces && (
-                    <p className="text-lg text-red-600 mt-2 font-black">{pieces}</p>
+                    <p className="text-xs text-slate-500 mt-1 font-medium">{pieces}</p>
                 )}
             </div>
         );
@@ -146,439 +112,107 @@ const WindowMeasurement = () => {
                     </div>
                     <div>
                         <h1 className="text-2xl font-black text-slate-800">Window Measurement Calculator</h1>
-                        <p className="text-sm text-slate-500 mt-1">Click anywhere on the window to enter measurements</p>
+                        <p className="text-sm text-slate-500 mt-1">Thai Glass measurement calculator (mm)</p>
                     </div>
                 </div>
             </div>
 
-            {/* Main Content */}
+            {/* Calculator Form */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* 3D Realistic Window - Left Side */}
+                {/* Input Section */}
                 <div className="lg:col-span-1">
-                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 relative overflow-hidden">
-                        {/* Animated Background */}
-                        <div className="absolute inset-0 opacity-5">
-                            <motion.div
-                                animate={{
-                                    backgroundPosition: ['0% 0%', '100% 100%']
-                                }}
-                                transition={{
-                                    duration: 20,
-                                    repeat: Infinity,
-                                    repeatType: 'reverse'
-                                }}
-                                className="absolute inset-0"
-                                style={{
-                                    backgroundImage: 'radial-gradient(circle, #64748b 1px, transparent 1px)',
-                                    backgroundSize: '30px 30px'
-                                }}
-                            />
-                        </div>
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sticky top-6">
+                        <h2 className="text-lg font-black text-slate-800 mb-4 flex items-center gap-2">
+                            <Calculator size={20} />
+                            Input Measurements
+                        </h2>
 
-                        <div className="relative">
-                            {/* Title */}
-                            <div className="text-center mb-6">
-                                <h3 className="text-sm font-black text-slate-700 uppercase tracking-wider mb-2">
-                                    3D Window Model
-                                </h3>
-                                <p className="text-xs text-slate-500">Click on window to measure</p>
+                        <form onSubmit={handleCalculate} className="space-y-4">
+                            {/* Height Input */}
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                    <ArrowUpDown size={16} />
+                                    Height (mm) *
+                                </label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    value={height}
+                                    onChange={(e) => setHeight(e.target.value)}
+                                    placeholder="Enter height in mm"
+                                    className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-slate-800 transition-colors text-lg font-bold"
+                                />
                             </div>
 
-                            {/* 3D Window Container */}
-                            <div 
-                                className="relative mx-auto"
-                                style={{ 
-                                    width: '280px', 
-                                    height: '400px',
-                                    perspective: '1200px',
-                                    perspectiveOrigin: 'center center'
-                                }}
-                            >
-                                {/* Main Window Structure */}
-                                <motion.div
-                                    animate={{
-                                        rotateX: hoveredSection === 'height' ? -5 : hoveredSection === 'length' ? 5 : 0,
-                                        rotateY: hoveredSection === 'height' ? 8 : hoveredSection === 'length' ? -8 : 0,
-                                        scale: hoveredSection ? 1.05 : 1
-                                    }}
-                                    transition={{
-                                        type: 'spring',
-                                        stiffness: 200,
-                                        damping: 20
-                                    }}
-                                    className="relative w-full h-full"
-                                    style={{
-                                        transformStyle: 'preserve-3d',
-                                        transform: 'translateZ(0)'
-                                    }}
-                                >
-                                    {/* Outer Frame Shadow */}
-                                    <div 
-                                        className="absolute inset-0 rounded-2xl"
-                                        style={{
-                                            transform: 'translateZ(-20px)',
-                                            background: 'rgba(0,0,0,0.5)',
-                                            filter: 'blur(20px)'
-                                        }}
-                                    />
-
-                                    {/* Window Outer Frame */}
-                                    <div 
-                                        className="absolute inset-0 rounded-2xl overflow-hidden"
-                                        style={{
-                                            transform: 'translateZ(0)',
-                                            background: 'linear-gradient(135deg, #94a3b8 0%, #64748b 50%, #475569 100%)',
-                                            boxShadow: 'inset 0 2px 10px rgba(255,255,255,0.3), inset 0 -2px 10px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.3)'
-                                        }}
-                                    >
-                                        {/* Inner Glass Area Container */}
-                                        <div className="absolute inset-6 rounded-xl overflow-hidden">
-                                            {/* Top Half - HEIGHT Area (Clickable) */}
-                                            <motion.button
-                                                onClick={() => openMeasurementModal('height')}
-                                                onMouseEnter={() => setHoveredSection('height')}
-                                                onMouseLeave={() => setHoveredSection(null)}
-                                                whileHover={{ scale: 1.02 }}
-                                                whileTap={{ scale: 0.98 }}
-                                                className="absolute top-0 left-0 right-0 h-1/2 cursor-pointer group"
-                                                style={{
-                                                    background: 'linear-gradient(135deg, rgba(251,191,36,0.1) 0%, rgba(245,158,11,0.15) 100%)',
-                                                }}
-                                            >
-                                                {/* Glass Effect for Top */}
-                                                <div 
-                                                    className="absolute inset-0"
-                                                    style={{
-                                                        background: 'linear-gradient(135deg, rgba(147,197,253,0.4) 0%, rgba(96,165,250,0.6) 50%, rgba(59,130,246,0.4) 100%)',
-                                                        backdropFilter: 'blur(10px)',
-                                                        boxShadow: 'inset 0 2px 15px rgba(255,255,255,0.4), inset 0 -2px 15px rgba(0,0,0,0.3)'
-                                                    }}
-                                                >
-                                                    {/* Glass Reflection Effect */}
-                                                    <motion.div
-                                                        animate={{
-                                                            x: [-50, 50],
-                                                            opacity: [0.3, 0.6, 0.3]
-                                                        }}
-                                                        transition={{
-                                                            duration: 3,
-                                                            repeat: Infinity,
-                                                            ease: 'easeInOut'
-                                                        }}
-                                                        className="absolute inset-0"
-                                                        style={{
-                                                            background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
-                                                            transform: 'skewX(-20deg)'
-                                                        }}
-                                                    />
-                                                </div>
-
-                                                {/* HEIGHT Label (Shows on Hover or when has value) */}
-                                                <AnimatePresence>
-                                                    {(hoveredSection === 'height' || height) && (
-                                                        <motion.div
-                                                            initial={{ opacity: 0, scale: 0.8 }}
-                                                            animate={{ opacity: 1, scale: 1 }}
-                                                            exit={{ opacity: 0, scale: 0.8 }}
-                                                            className="absolute inset-0 flex items-center justify-center"
-                                                        >
-                                                            <div className="bg-gradient-to-br from-yellow-400 to-orange-500 text-white px-6 py-3 rounded-xl shadow-2xl font-black text-lg flex items-center gap-2">
-                                                                <ArrowUpDown size={20} strokeWidth={3} />
-                                                                {height ? `HEIGHT: ${height} mm` : 'CLICK FOR HEIGHT'}
-                                                                {height && <Edit3 size={14} />}
-                                                            </div>
-                                                        </motion.div>
-                                                    )}
-                                                </AnimatePresence>
-
-                                                {/* Hover Glow Effect */}
-                                                {hoveredSection === 'height' && (
-                                                    <motion.div
-                                                        animate={{ 
-                                                            opacity: [0.3, 0.6, 0.3],
-                                                        }}
-                                                        transition={{ duration: 1.5, repeat: Infinity }}
-                                                        className="absolute inset-0"
-                                                        style={{
-                                                            boxShadow: '0 0 30px rgba(251, 191, 36, 0.8)',
-                                                            pointerEvents: 'none'
-                                                        }}
-                                                    />
-                                                )}
-                                            </motion.button>
-
-                                            {/* Bottom Half - LENGTH Area (Clickable) */}
-                                            <motion.button
-                                                onClick={() => openMeasurementModal('length')}
-                                                onMouseEnter={() => setHoveredSection('length')}
-                                                onMouseLeave={() => setHoveredSection(null)}
-                                                whileHover={{ scale: 1.02 }}
-                                                whileTap={{ scale: 0.98 }}
-                                                className="absolute bottom-0 left-0 right-0 h-1/2 cursor-pointer group"
-                                                style={{
-                                                    background: 'linear-gradient(135deg, rgba(74,222,128,0.1) 0%, rgba(16,185,129,0.15) 100%)',
-                                                }}
-                                            >
-                                                {/* Glass Effect for Bottom */}
-                                                <div 
-                                                    className="absolute inset-0"
-                                                    style={{
-                                                        background: 'linear-gradient(135deg, rgba(147,197,253,0.4) 0%, rgba(96,165,250,0.6) 50%, rgba(59,130,246,0.4) 100%)',
-                                                        backdropFilter: 'blur(10px)',
-                                                        boxShadow: 'inset 0 2px 15px rgba(255,255,255,0.4), inset 0 -2px 15px rgba(0,0,0,0.3)'
-                                                    }}
-                                                >
-                                                    {/* Glass Reflection Effect */}
-                                                    <motion.div
-                                                        animate={{
-                                                            x: [50, -50],
-                                                            opacity: [0.3, 0.6, 0.3]
-                                                        }}
-                                                        transition={{
-                                                            duration: 3,
-                                                            repeat: Infinity,
-                                                            ease: 'easeInOut',
-                                                            delay: 1.5
-                                                        }}
-                                                        className="absolute inset-0"
-                                                        style={{
-                                                            background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
-                                                            transform: 'skewX(-20deg)'
-                                                        }}
-                                                    />
-                                                </div>
-
-                                                {/* LENGTH Label (Shows on Hover or when has value) */}
-                                                <AnimatePresence>
-                                                    {(hoveredSection === 'length' || length) && (
-                                                        <motion.div
-                                                            initial={{ opacity: 0, scale: 0.8 }}
-                                                            animate={{ opacity: 1, scale: 1 }}
-                                                            exit={{ opacity: 0, scale: 0.8 }}
-                                                            className="absolute inset-0 flex items-center justify-center"
-                                                        >
-                                                            <div className="bg-gradient-to-br from-green-400 to-emerald-500 text-white px-6 py-3 rounded-xl shadow-2xl font-black text-lg flex items-center gap-2">
-                                                                <ArrowLeftRight size={20} strokeWidth={3} />
-                                                                {length ? `LENGTH: ${length} mm` : 'CLICK FOR LENGTH'}
-                                                                {length && <Edit3 size={14} />}
-                                                            </div>
-                                                        </motion.div>
-                                                    )}
-                                                </AnimatePresence>
-
-                                                {/* Hover Glow Effect */}
-                                                {hoveredSection === 'length' && (
-                                                    <motion.div
-                                                        animate={{ 
-                                                            opacity: [0.3, 0.6, 0.3],
-                                                        }}
-                                                        transition={{ duration: 1.5, repeat: Infinity }}
-                                                        className="absolute inset-0"
-                                                        style={{
-                                                            boxShadow: '0 0 30px rgba(74, 222, 128, 0.8)',
-                                                            pointerEvents: 'none'
-                                                        }}
-                                                    />
-                                                )}
-                                            </motion.button>
-                                        </div>
-
-                                        {/* Center Horizontal Divider */}
-                                        <div 
-                                            className="absolute left-6 right-6 top-1/2 -translate-y-1/2 rounded-full pointer-events-none z-10"
-                                            style={{
-                                                height: '8px',
-                                                background: 'linear-gradient(135deg, #94a3b8 0%, #64748b 100%)',
-                                                boxShadow: '0 2px 5px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.3)'
-                                            }}
-                                        />
-
-                                        {/* Window Handle */}
-                                        <div 
-                                            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg pointer-events-none z-10"
-                                            style={{
-                                                width: '50px',
-                                                height: '12px',
-                                                background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
-                                                boxShadow: '0 3px 8px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.5)',
-                                                transform: 'translateZ(5px)'
-                                            }}
-                                        />
-                                    </div>
-                                </motion.div>
+                            {/* Length Input */}
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                    <ArrowLeftRight size={16} />
+                                    Length (mm) *
+                                </label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    value={length}
+                                    onChange={(e) => setLength(e.target.value)}
+                                    placeholder="Enter length in mm"
+                                    className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-slate-800 transition-colors text-lg font-bold"
+                                />
                             </div>
 
-                            {/* Status Text */}
-                            <motion.div
-                                key={hoveredSection || 'default'}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="mt-8 text-center"
-                            >
-                                <p className="text-sm font-bold text-slate-700">
-                                    {hoveredSection === 'height' && '↕ Click top half to enter height'}
-                                    {hoveredSection === 'length' && '↔ Click bottom half to enter length'}
-                                    {!hoveredSection && height && length && '✓ Both measurements entered'}
-                                    {!hoveredSection && (!height || !length) && 'Click on window to measure'}
-                                </p>
-                            </motion.div>
-
-                            {/* Loading Indicator */}
-                            {loading && (
-                                <motion.div
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="mt-6 flex items-center justify-center gap-2"
-                                >
-                                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-slate-800"></div>
-                                    <p className="text-sm text-slate-700">Calculating...</p>
-                                </motion.div>
-                            )}
-
-                            {/* Reset Button */}
-                            {(height || length) && !loading && (
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.8 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    className="mt-6 flex justify-center"
-                                >
-                                    <button
-                                        onClick={handleReset}
-                                        className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg font-bold text-sm transition-all shadow-lg flex items-center gap-2"
+                            {/* Error Message */}
+                            <AnimatePresence>
+                                {error && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: -10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -10 }}
+                                        className="bg-red-50 border-l-4 border-red-500 rounded-lg p-3 flex items-start gap-2"
                                     >
-                                        <RefreshCw size={16} />
-                                        Reset
-                                    </button>
-                                </motion.div>
-                            )}
+                                        <AlertTriangle className="text-red-500 flex-shrink-0" size={18} />
+                                        <p className="text-sm text-red-700 font-medium">{error}</p>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
+                            {/* Buttons */}
+                            <div className="flex gap-3">
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="flex-1 bg-slate-800 hover:bg-slate-900 text-white px-5 py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-slate-800/20 flex items-center justify-center gap-2 disabled:opacity-50"
+                                >
+                                    {loading ? (
+                                        <>
+                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                            Calculating...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Calculator size={18} strokeWidth={2.5} />
+                                            Calculate
+                                        </>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleReset}
+                                    className="px-5 py-3 border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-colors font-bold text-slate-700"
+                                >
+                                    <RefreshCw size={18} strokeWidth={2.5} />
+                                </button>
+                            </div>
+                        </form>
+
+                        {/* Info Note */}
+                        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <p className="text-xs text-blue-700 font-medium">
+                                <strong>Note:</strong> Enter measurements in millimeters (mm). 
+                                Results will be calculated automatically.
+                            </p>
                         </div>
                     </div>
                 </div>
-
-                {/* Measurement Input Modal */}
-                <AnimatePresence>
-                    {showModal && (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-                            onClick={() => setShowModal(false)}
-                        >
-                            <motion.div
-                                initial={{ scale: 0.9, y: 20 }}
-                                animate={{ scale: 1, y: 0 }}
-                                exit={{ scale: 0.9, y: 20 }}
-                                onClick={(e) => e.stopPropagation()}
-                                className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden"
-                            >
-                                {/* Modal Header */}
-                                <div 
-                                    className={`p-6 ${
-                                        modalType === 'height' 
-                                            ? 'bg-gradient-to-br from-yellow-400 to-orange-500' 
-                                            : 'bg-gradient-to-br from-green-400 to-emerald-500'
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-3">
-                                            {modalType === 'height' ? (
-                                                <ArrowUpDown className="text-white" size={28} strokeWidth={3} />
-                                            ) : (
-                                                <ArrowLeftRight className="text-white" size={28} strokeWidth={3} />
-                                            )}
-                                            <div>
-                                                <h3 className="text-2xl font-black text-white">
-                                                    Enter {modalType === 'height' ? 'Height' : 'Length'}
-                                                </h3>
-                                                <p className="text-white/80 text-sm font-medium mt-1">
-                                                    Window {modalType === 'height' ? 'vertical' : 'horizontal'} measurement
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <button
-                                            onClick={() => setShowModal(false)}
-                                            className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"
-                                        >
-                                            <X className="text-white" size={20} />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Modal Body */}
-                                <div className="p-6">
-                                    <label className="block text-sm font-bold text-slate-700 mb-3">
-                                        Measurement in millimeters (mm)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        value={tempValue}
-                                        onChange={(e) => setTempValue(e.target.value)}
-                                        placeholder={`Enter ${modalType} in mm`}
-                                        autoFocus
-                                        onKeyPress={(e) => {
-                                            if (e.key === 'Enter') {
-                                                saveMeasurement();
-                                            }
-                                        }}
-                                        className={`w-full px-4 py-4 text-2xl font-black border-3 rounded-xl focus:outline-none transition-all ${
-                                            modalType === 'height'
-                                                ? 'border-yellow-300 focus:border-yellow-500 bg-yellow-50'
-                                                : 'border-green-300 focus:border-green-500 bg-green-50'
-                                        }`}
-                                    />
-
-                                    {/* Quick Buttons */}
-                                    <div className="mt-4 flex gap-2">
-                                        <button
-                                            onClick={saveMeasurement}
-                                            disabled={!tempValue || parseFloat(tempValue) <= 0}
-                                            className={`flex-1 font-bold py-3 rounded-xl text-white transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed ${
-                                                modalType === 'height'
-                                                    ? 'bg-gradient-to-r from-yellow-400 to-orange-500 hover:shadow-yellow-500/50'
-                                                    : 'bg-gradient-to-r from-green-400 to-emerald-500 hover:shadow-green-500/50'
-                                            }`}
-                                        >
-                                            <CheckCircle className="inline mr-2" size={18} />
-                                            Save Measurement
-                                        </button>
-                                        <button
-                                            onClick={() => setShowModal(false)}
-                                            className="px-6 py-3 border-2 border-slate-300 rounded-xl hover:bg-slate-50 transition-colors font-bold text-slate-700"
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-
-                                    {/* Info */}
-                                    <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                        <p className="text-xs text-blue-700 font-medium">
-                                            💡 <strong>Tip:</strong> Press Enter to save quickly
-                                        </p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {/* Error Display */}
-                {error && (
-                    <div className="lg:col-span-2">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-red-50 border-2 border-red-200 rounded-xl p-6 flex items-start gap-3"
-                        >
-                            <AlertTriangle className="text-red-500 flex-shrink-0 mt-1" size={24} />
-                            <div>
-                                <h4 className="text-lg font-black text-red-800 mb-1">Error</h4>
-                                <p className="text-red-700 font-medium">{error}</p>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
 
                 {/* Results Section */}
                 <div className="lg:col-span-2">
@@ -635,13 +269,13 @@ const WindowMeasurement = () => {
                                         <MeasurementCard 
                                             label="S/Top" 
                                             value={result.measurements.s_top}
-                                            pieces="(২ পিছ)"
+                                            pieces="(2 pieces)"
                                             warning={result.warnings.s_top_bottom}
                                         />
                                         <MeasurementCard 
                                             label="S/Bottom" 
                                             value={result.measurements.s_bottom}
-                                            pieces="(২ পিছ)"
+                                            pieces="(2 pieces)"
                                             warning={result.warnings.s_top_bottom}
                                         />
                                     </div>
@@ -654,13 +288,13 @@ const WindowMeasurement = () => {
                                         <MeasurementCard 
                                             label="S/Lock" 
                                             value={result.measurements.s_lock}
-                                            pieces="(২ পিছ)"
+                                            pieces="(2 pieces)"
                                             warning={result.warnings.lock}
                                         />
                                         <MeasurementCard 
                                             label="I/Lock" 
                                             value={result.measurements.i_lock}
-                                            pieces="(২ পিছ)"
+                                            pieces="(2 pieces)"
                                             warning={result.warnings.lock}
                                         />
                                     </div>
@@ -680,11 +314,9 @@ const WindowMeasurement = () => {
                                             />
                                         ) : (
                                             <div className="bg-white border-2 border-green-300 rounded-xl p-4">
-                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-3">Glass Height</p>
-                                                <div className="space-y-2">
-                                                    <p className="text-3xl font-black text-green-900">{result.measurements.glass_height_suta}</p>
-                                                    <p className="text-sm text-green-700 font-medium">({result.measurements.glass_height} mm)</p>
-                                                </div>
+                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-2">Glass Height</p>
+                                                <p className="text-2xl font-black text-green-900">{result.measurements.glass_height} mm</p>
+                                                <p className="text-sm text-green-700 mt-2 font-bold">({result.measurements.glass_height_suta})</p>
                                             </div>
                                         )}
                                         
@@ -695,11 +327,9 @@ const WindowMeasurement = () => {
                                             />
                                         ) : (
                                             <div className="bg-white border-2 border-green-300 rounded-xl p-4">
-                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-3">Glass Length</p>
-                                                <div className="space-y-2">
-                                                    <p className="text-3xl font-black text-green-900">{result.measurements.glass_length_suta}</p>
-                                                    <p className="text-sm text-green-700 font-medium">({result.measurements.glass_length} mm)</p>
-                                                </div>
+                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-2">Glass Length</p>
+                                                <p className="text-2xl font-black text-green-900">{result.measurements.glass_length} mm</p>
+                                                <p className="text-sm text-green-700 mt-2 font-bold">({result.measurements.glass_length_suta})</p>
                                             </div>
                                         )}
                                     </div>
