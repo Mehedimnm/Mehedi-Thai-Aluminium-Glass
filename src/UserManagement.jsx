@@ -46,17 +46,17 @@ const UserManagement = () => {
     const [showPassword, setShowPassword] = useState(false);
 
     const permissionLabels = {
-        dashboard: 'ড্যাশবোর্ড',
-        products: 'প্রোডাক্ট লিস্ট',
-        addProduct: 'প্রোডাক্ট যোগ করুন',
-        customers: 'কাস্টমার লিস্ট',
-        addCustomer: 'কাস্টমার যোগ করুন',
-        invoices: 'ইনভয়েস লিস্ট',
-        createInvoice: 'ইনভয়েস তৈরি করুন',
-        quotations: 'কোটেশন লিস্ট',
-        createQuotation: 'কোটেশন তৈরি করুন',
-        dueList: 'বাকি লিস্ট',
-        users: 'ইউজার ম্যানেজমেন্ট'
+        dashboard: 'Dashboard',
+        products: 'Product List',
+        addProduct: 'Add Product',
+        customers: 'Customer List',
+        addCustomer: 'Add Customer',
+        invoices: 'Invoice List',
+        createInvoice: 'Create Invoice',
+        quotations: 'Quotation List',
+        createQuotation: 'Create Quotation',
+        dueList: 'Due List',
+        users: 'User Management'
     };
 
     useEffect(() => {
@@ -336,7 +336,7 @@ const UserManagement = () => {
                     <div>
                         <h1 className="text-2xl font-black text-slate-800 flex items-center gap-2">
                             <Shield className="text-slate-800" size={28} strokeWidth={2.5} />
-                            ইউজার ম্যানেজমেন্ট
+                            User Management
                         </h1>
                         <p className="text-sm text-slate-500 mt-1">Manage system users and permissions</p>
                     </div>
@@ -346,7 +346,7 @@ const UserManagement = () => {
                         className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-5 py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-slate-800/20"
                     >
                         <UserPlus size={20} strokeWidth={2.5} />
-                        নতুন ইউজার
+                        Add New User
                     </button>
                 </div>
 
@@ -467,7 +467,7 @@ const UserManagement = () => {
                             {/* Modal Header */}
                             <div className="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center">
                                 <h2 className="text-xl font-black text-slate-800">
-                                    {editingUser ? 'Edit User' : 'নতুন ইউজার যোগ করুন'}
+                                    {editingUser ? 'Edit User' : 'Add New User'}
                                 </h2>
                                 <button
                                     onClick={closeModal}
