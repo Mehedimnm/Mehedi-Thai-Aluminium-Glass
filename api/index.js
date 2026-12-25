@@ -190,52 +190,6 @@ app.get('/api', (req, res) => {
     res.json({ status: 'OK', message: 'API is running' });
 });
 
-// Fix admin user permissions (Temporary endpoint)
-app.post('/api/fix-admin', async (req, res) => {
-    try {
-        // Update all users named 'Admin' or with role 'admin'
-        const result = await UserModel.updateMany(
-            { $or: [{ username: 'Admin' }, { role: 'admin' }] },
-            {
-                $set: {
-                    role: 'admin',
-                    permissions: {
-                        dashboard: true,
-                        products: true,
-                        addProduct: true,
-                        customers: true,
-                        addCustomer: true,
-                        invoices: true,
-                        createInvoice: true,
-                        quotations: true,
-                        createQuotation: true,
-                        dueList: true,
-                        users: true
-                    },
-                    isActive: true,
-                    fullName: 'Admin User',
-                    updatedAt: Date.now()
-                }
-            }
-        );
-
-        // Get updated admin users
-        const adminUsers = await UserModel.find({ role: 'admin' }).select('-pass');
-
-        res.json({ 
-            status: 'Success', 
-            message: `Fixed ${result.modifiedCount} admin user(s)`,
-            adminUsers: adminUsers
-        });
-    } catch (error) {
-        console.error('Fix admin error:', error);
-        res.status(500).json({ 
-            status: 'Error', 
-            error: error.message 
-        });
-    }
-});
-
 // Login API
 app.post('/api/login', async (req, res) => {
     try {

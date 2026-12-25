@@ -3,36 +3,24 @@ export const getUserData = () => {
     const userData = localStorage.getItem('userData');
     if (userData) {
         try {
-            const parsed = JSON.parse(userData);
-            console.log('👤 User Data:', parsed); // Debug
-            return parsed;
+            return JSON.parse(userData);
         } catch (error) {
             console.error('Error parsing user data:', error);
             return null;
         }
     }
-    console.warn('⚠️ No user data found in localStorage'); // Debug
     return null;
 };
 
 // Check if user has specific permission
 export const hasPermission = (permission) => {
     const user = getUserData();
-    if (!user) {
-        console.warn(`⚠️ No user, permission "${permission}" denied`); // Debug
-        return false;
-    }
+    if (!user) return false;
     
     // Admin has all permissions
-    if (user.role === 'admin') {
-        console.log(`✅ Admin user, permission "${permission}" granted`); // Debug
-        return true;
-    }
+    if (user.role === 'admin') return true;
     
-    const hasAccess = user.permissions && user.permissions[permission] === true;
-    console.log(`${hasAccess ? '✅' : '❌'} Permission "${permission}": ${hasAccess}`); // Debug
-    
-    return hasAccess;
+    return user.permissions && user.permissions[permission] === true;
 };
 
 // Check if user is admin
