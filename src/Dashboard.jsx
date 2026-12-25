@@ -333,6 +333,7 @@ const Dashboard = ({ onLogout }) => {
     { id: 'createQuotation', label: 'New Estimate', icon: FileSpreadsheet, path: '/create-quotation', permission: 'createQuotation' },
     { id: 'quotations', label: 'Estimates', icon: Files, path: '/quotations', permission: 'quotations' },
     { id: 'dueList', label: 'Due Collection', icon: Wallet, path: '/due-list', permission: 'dueList' },
+    { id: 'windowMeasurement', label: 'Window Measurement', icon: Layers, path: '/window-measurement', permission: 'windowMeasurement' },
     { id: 'users', label: 'User Management', icon: Shield, path: '/users', permission: 'users' },
   ];
 

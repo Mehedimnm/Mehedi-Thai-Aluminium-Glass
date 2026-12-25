@@ -106,6 +106,12 @@ export const getAuthorizedMenuItems = () => {
             permission: 'dueList'
         },
         {
+            path: '/window-measurement',
+            label: 'জানালার মাপ',
+            icon: 'Ruler',
+            permission: 'windowMeasurement'
+        },
+        {
             path: '/users',
             label: 'ইউজার ম্যানেজমেন্ট',
             icon: 'Shield',

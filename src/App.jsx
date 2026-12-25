@@ -16,6 +16,7 @@ import InvoiceList from './InvoiceList';
 import CreateQuotation from './CreateQuotation';
 import QuotationList from './QuotationList';
 import DueList from './DueList';
+import WindowMeasurement from './WindowMeasurement';
 import UserManagement from './UserManagement';
 
 // 🔥 ১. অ্যাপ ভার্সন (আপডেট দিলে এটি পরিবর্তন করবেন, যেমন: '1.1')
@@ -146,6 +147,9 @@ function App() {
             
             {/* ডিউ লিস্ট */}
             <Route path="due-list" element={<DueList />} />
+            
+            {/* উইন্ডো মেজারমেন্ট */}
+            <Route path="window-measurement" element={<WindowMeasurement />} />
             
             {/* ইউজার ম্যানেজমেন্ট */}
             <Route path="users" element={<UserManagement />} />

@@ -60,6 +60,7 @@ const UserSchema = new mongoose.Schema({
         quotations: { type: Boolean, default: false },
         createQuotation: { type: Boolean, default: false },
         dueList: { type: Boolean, default: false },
+        windowMeasurement: { type: Boolean, default: false },
         users: { type: Boolean, default: false }
     },
     isActive: { type: Boolean, default: true },
@@ -506,6 +507,143 @@ app.delete('/api/delete-quotation/:id', async (req, res) => {
 });
 
 // =====================================================
+// WINDOW MEASUREMENT APIs
+// =====================================================
+
+// Calculate window measurements
+app.post('/api/calculate-window', async (req, res) => {
+    try {
+        const { height, length } = req.body;
+
+        if (!height || !length) {
+            return res.status(400).json({ 
+                status: 'Error', 
+                message: 'Height and Length are required' 
+            });
+        }
+
+        const heightNum = parseFloat(height);
+        const lengthNum = parseFloat(length);
+
+        if (heightNum <= 0 || lengthNum <= 0) {
+            return res.status(400).json({ 
+                status: 'Error', 
+                message: 'Values must be greater than 0' 
+            });
+        }
+
+        if (lengthNum <= 13) {
+            return res.status(400).json({ 
+                status: 'Error', 
+                message: 'Length must be greater than 13 mm' 
+            });
+        }
+
+        // Format number (remove decimals if whole number)
+        const formatMM = (val) => {
+            const rounded = Math.round(val * 100) / 100;
+            return rounded === Math.floor(rounded) ? Math.floor(rounded) : rounded;
+        };
+
+        // Convert inches to Suta text
+        const toSutaText = (inches) => {
+            const whole = Math.floor(inches);
+            let suta = Math.round((inches - whole) * 8);
+            let finalWhole = whole;
+            
+            if (suta === 8) {
+                finalWhole += 1;
+                suta = 0;
+            }
+            
+            if (suta === 0) {
+                return `${finalWhole} inch`;
+            }
+            return `${finalWhole}.${suta} suta`;
+        };
+
+        // Calculate measurements
+        const o_side = heightNum;
+        const o_top_bottom = lengthNum - 13;
+
+        let s_top_bottom = null;
+        let canCalculateSTopBottom = false;
+        if (lengthNum > 153) {
+            s_top_bottom = (lengthNum - 153) / 2;
+            canCalculateSTopBottom = true;
+        }
+
+        let s_i_lock = null;
+        let canCalculateLock = false;
+        if (heightNum > 27) {
+            s_i_lock = heightNum - 27;
+            canCalculateLock = true;
+        }
+
+        let glass_height = null;
+        let glass_height_suta = null;
+        let canCalculateGlassHeight = false;
+        if (heightNum > 107) {
+            glass_height = heightNum - 107;
+            const glass_height_in = glass_height / 25.4;
+            glass_height_suta = toSutaText(glass_height_in);
+            canCalculateGlassHeight = true;
+        }
+
+        let glass_length = null;
+        let glass_length_suta = null;
+        let canCalculateGlassLength = false;
+        if (s_top_bottom !== null) {
+            glass_length = s_top_bottom + 15;
+            const glass_length_in = glass_length / 25.4;
+            glass_length_suta = toSutaText(glass_length_in);
+            canCalculateGlassLength = true;
+        }
+
+        const result = {
+            input: {
+                height: heightNum,
+                length: lengthNum
+            },
+            measurements: {
+                o_side: formatMM(o_side),
+                o_top: formatMM(o_top_bottom),
+                o_bottom: formatMM(o_top_bottom),
+                s_top: s_top_bottom !== null ? formatMM(s_top_bottom) : null,
+                s_bottom: s_top_bottom !== null ? formatMM(s_top_bottom) : null,
+                s_lock: s_i_lock !== null ? formatMM(s_i_lock) : null,
+                i_lock: s_i_lock !== null ? formatMM(s_i_lock) : null,
+                glass_height: glass_height !== null ? formatMM(glass_height) : null,
+                glass_height_suta: glass_height_suta,
+                glass_length: glass_length !== null ? formatMM(glass_length) : null,
+                glass_length_suta: glass_length_suta
+            },
+            warnings: {
+                s_top_bottom: !canCalculateSTopBottom ? 'Length must be greater than 153 mm' : null,
+                lock: !canCalculateLock ? 'Height must be greater than 27 mm' : null,
+                glass_height: !canCalculateGlassHeight ? 'Height must be greater than 107 mm' : null,
+                glass_length: !canCalculateGlassLength ? 'Length must be greater than 153 mm' : null
+            }
+        };
+
+        res.json({ status: 'Success', data: result });
+    } catch (error) {
+        console.error('Window calculation error:', error);
+        res.status(500).json({ status: 'Error', error: error.message });
+    }
+});
+
+// Get calculation history (optional - if you want to save calculations)
+app.get('/api/window-calculations', async (req, res) => {
+    try {
+        // This can be implemented if you want to save calculation history
+        res.json({ status: 'Success', data: [] });
+    } catch (error) {
+        res.status(500).json({ status: 'Error', error: error.message });
+    }
+});
+
+// =====================================================
 // USER MANAGEMENT APIs
 // =====================================================
 
@@ -557,6 +695,7 @@ app.post('/api/users', async (req, res) => {
                 quotations: true,
                 createQuotation: true,
                 dueList: true,
+                windowMeasurement: true,
                 users: true
             };
         }
@@ -613,6 +752,7 @@ app.put('/api/users/:id', async (req, res) => {
                 quotations: true,
                 createQuotation: true,
                 dueList: true,
+                windowMeasurement: true,
                 users: true
             };
         }

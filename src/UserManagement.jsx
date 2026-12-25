@@ -38,6 +38,7 @@ const UserManagement = () => {
             quotations: false,
             createQuotation: false,
             dueList: false,
+            windowMeasurement: false,
             users: false
         },
         isActive: true
@@ -56,6 +57,7 @@ const UserManagement = () => {
         quotations: 'Quotation List',
         createQuotation: 'Create Quotation',
         dueList: 'Due List',
+        windowMeasurement: 'Window Measurement',
         users: 'User Management'
     };
 
@@ -145,6 +147,7 @@ const UserManagement = () => {
                 quotations: false,
                 createQuotation: false,
                 dueList: false,
+                windowMeasurement: false,
                 users: false
             },
             isActive: true
