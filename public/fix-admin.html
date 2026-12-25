@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix Admin Permissions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .info-box p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .result pre {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Fix Admin Permissions</h1>
+        <p class="subtitle">Repair admin user permissions and role</p>
+
+        <div class="info-box">
+            <h3>⚠️ সমস্যা:</h3>
+            <p>Admin user login করার পর sidebar এ শুধু Dashboard দেখাচ্ছে। বাকি options গুলো নেই।</p>
+        </div>
+
+        <div class="info-box">
+            <h3>✅ সমাধান:</h3>
+            <p>এই টুলটি admin user এর permissions automatically fix করে দেবে। আপনার existing admin user এ সব permissions যোগ হবে।</p>
+        </div>
+
+        <button class="btn" onclick="fixAdmin()">
+            🔧 Fix Admin Permissions
+        </button>
+
+        <button class="btn btn-secondary" onclick="checkLocalStorage()">
+            🔍 Check Current User Data
+        </button>
+
+        <div id="result" class="result"></div>
+
+        <div class="info-box" style="margin-top: 20px;">
+            <h3>📝 পরবর্তী পদক্ষেপ:</h3>
+            <p>
+                1. "Fix Admin Permissions" ক্লিক করুন<br>
+                2. Success message দেখার পর<br>
+                3. Logout করুন<br>
+                4. আবার Login করুন<br>
+                5. এখন সব menu options দেখবেন!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function fixAdmin() {
+            const btn = event.target;
+            const result = document.getElementById('result');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>Fixing...';
+            result.style.display = 'none';
+            result.className = 'result';
+            
+            try {
+                const response = await fetch('/api/fix-admin', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.status === 'Success') {
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        <strong>✅ সফল!</strong><br>
+                        ${data.message}<br><br>
+                        <strong>Updated Admin Users:</strong>
+                        <pre>${JSON.stringify(data.adminUsers, null, 2)}</pre>
+                        <br>
+                        <strong>⚠️ Important:</strong><br>
+                        1. Logout করুন<br>
+                        2. আবার Login করুন<br>
+                        3. এখন সব menu দেখবেন!<br><br>
+                        <a href="/" style="color: #155724; font-weight: bold;">Go to App →</a>
+                    `;
+                    btn.innerHTML = '✅ Fixed!';
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+                
+            } catch (error) {
+                console.error('Fix error:', error);
+                result.className = 'result error';
+                result.innerHTML = `
+                    <strong>❌ Error!</strong><br>
+                    ${error.message}<br><br>
+                    <small>Check console for details (F12)</small>
+                `;
+                btn.innerHTML = 'Try Again';
+                btn.disabled = false;
+            }
+        }
+
+        function checkLocalStorage() {
+            const btn = event.target;
+            const result = document.getElementById('result');
+            
+            const userData = localStorage.getItem('userData');
+            
+            result.className = 'result success';
+            if (userData) {
+                try {
+                    const parsed = JSON.parse(userData);
+                    result.innerHTML = `
+                        <strong>📊 Current User Data:</strong>
+                        <pre>${JSON.stringify(parsed, null, 2)}</pre>
+                        <br>
+                        <strong>Role:</strong> ${parsed.role || 'Not set'}<br>
+                        <strong>Permissions:</strong> ${parsed.permissions ? Object.keys(parsed.permissions).filter(k => parsed.permissions[k]).join(', ') : 'None'}
+                    `;
+                } catch (e) {
+                    result.className = 'result error';
+                    result.innerHTML = `
+                        <strong>❌ Invalid JSON in localStorage</strong><br>
+                        <pre>${userData}</pre>
+                    `;
+                }
+            } else {
+                result.className = 'result error';
+                result.innerHTML = `
+                    <strong>❌ No user data in localStorage</strong><br>
+                    Please login first.
+                `;
+            }
+        }
+
+        // Check API on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/api');
+                const data = await response.json();
+                console.log('✅ API Status:', data);
+            } catch (error) {
+                console.error('❌ API not reachable:', error);
+            }
+        });
+    </script>
+</body>
+</html>
