@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup - Create First User</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+        .credentials {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .credentials h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        .credential-item strong {
+            color: #667eea;
+        }
+        .credential-item span {
+            color: #333;
+            font-family: monospace;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+            font-size: 14px;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 প্রথমবার Setup</h1>
+        <p class="subtitle">Database তে প্রথম user তৈরি করুন</p>
+
+        <div class="credentials">
+            <h3>Default Credentials:</h3>
+            <div class="credential-item">
+                <strong>Username:</strong>
+                <span>Admin</span>
+            </div>
+            <div class="credential-item">
+                <strong>Password:</strong>
+                <span>@Nijhum@12</span>
+            </div>
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>Important:</strong> এই page টি শুধুমাত্র প্রথমবার user তৈরি করার জন্য। Setup করার পর এই page delete করে দিন।
+        </div>
+
+        <button class="btn" onclick="setupUser()">
+            Create User
+        </button>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function setupUser() {
+            const btn = document.querySelector('.btn');
+            const result = document.getElementById('result');
+            
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>Creating User...';
+            result.style.display = 'none';
+            result.className = 'result';
+            
+            try {
+                const response = await fetch('/api/setup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.status === 'Success') {
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        <strong>✅ সফল!</strong><br>
+                        User সফলভাবে তৈরি হয়েছে।<br><br>
+                        এখন <a href="/login" style="color: #155724; font-weight: bold;">Login Page</a> এ যান এবং login করুন।
+                    `;
+                    btn.innerHTML = '✅ User Created!';
+                } else if (data.status === 'Info') {
+                    result.className = 'result info';
+                    result.innerHTML = `
+                        <strong>ℹ️ তথ্য</strong><br>
+                        ${data.message}<br><br>
+                        User ইতিমধ্যে আছে। <a href="/login" style="color: #0c5460; font-weight: bold;">Login করুন</a>
+                    `;
+                    btn.innerHTML = 'User Already Exists';
+                    btn.disabled = false;
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+                
+            } catch (error) {
+                console.error('Setup error:', error);
+                result.className = 'result error';
+                result.innerHTML = `
+                    <strong>❌ Error!</strong><br>
+                    ${error.message}<br><br>
+                    <small>Check console for details (F12)</small>
+                `;
+                btn.innerHTML = 'Try Again';
+                btn.disabled = false;
+            }
+        }
+
+        // Check API on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/api');
+                const data = await response.json();
+                console.log('✅ API Status:', data);
+            } catch (error) {
+                console.error('❌ API not reachable:', error);
+                const result = document.getElementById('result');
+                result.className = 'result error';
+                result.innerHTML = '<strong>❌ API not reachable!</strong><br>Check if deployment is complete.';
+            }
+        });
+    </script>
+</body>
+</html>
