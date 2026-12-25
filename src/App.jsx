@@ -16,6 +16,7 @@ import InvoiceList from './InvoiceList';
 import CreateQuotation from './CreateQuotation';
 import QuotationList from './QuotationList';
 import DueList from './DueList';
+import UserManagement from './UserManagement';
 
 // 🔥 ১. অ্যাপ ভার্সন (আপডেট দিলে এটি পরিবর্তন করবেন, যেমন: '1.1')
 const APP_VERSION = '1.0'; 
@@ -30,6 +31,7 @@ function App() {
   // --- লগআউট ফাংশন ---
   const handleLogout = useCallback(() => {
     localStorage.clear(); // সব ডাটা মুছে ফেলা
+    localStorage.removeItem('userData'); // User data remove
     setIsLoggedIn(false);
     // যদি ইউজার ড্যাশবোর্ডে থাকে তবেই রিডাইরেক্ট করবে
     if (window.location.pathname !== '/login') {
@@ -144,6 +146,9 @@ function App() {
             
             {/* ডিউ লিস্ট */}
             <Route path="due-list" element={<DueList />} />
+            
+            {/* ইউজার ম্যানেজমেন্ট */}
+            <Route path="users" element={<UserManagement />} />
         </Route>
         
         {/* ৩. প্রিন্ট প্রিভিউ পেজ (আলাদা লেআউট) */}

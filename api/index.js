@@ -41,8 +41,31 @@ async function connectToDatabase() {
 
 // --- Database Models (Schemas) ---
 
-// User Model
-const UserSchema = new mongoose.Schema({ username: String, pass: String });
+// User Model (Updated with roles and permissions)
+const UserSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true },
+    pass: { type: String, required: true },
+    fullName: { type: String, default: '' },
+    email: { type: String, default: '' },
+    phone: { type: String, default: '' },
+    role: { type: String, default: 'user', enum: ['admin', 'user', 'manager', 'staff'] },
+    permissions: {
+        dashboard: { type: Boolean, default: true },
+        products: { type: Boolean, default: false },
+        addProduct: { type: Boolean, default: false },
+        customers: { type: Boolean, default: false },
+        addCustomer: { type: Boolean, default: false },
+        invoices: { type: Boolean, default: false },
+        createInvoice: { type: Boolean, default: false },
+        quotations: { type: Boolean, default: false },
+        createQuotation: { type: Boolean, default: false },
+        dueList: { type: Boolean, default: false },
+        users: { type: Boolean, default: false }
+    },
+    isActive: { type: Boolean, default: true },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now }
+});
 const UserModel = mongoose.models.users || mongoose.model("users", UserSchema);
 
 // Admin Profile Model
@@ -172,14 +195,34 @@ app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         const user = await UserModel.findOne({ username: username });
-        if(user && user.pass === password) {
-            res.json("Success");
-        } else {
-            res.json("Wrong password");
+        
+        if (!user) {
+            return res.json({ status: "Error", message: "User not found" });
         }
+        
+        if (user.pass !== password) {
+            return res.json({ status: "Error", message: "Wrong password" });
+        }
+        
+        if (!user.isActive) {
+            return res.json({ status: "Error", message: "Account is deactivated" });
+        }
+        
+        // Return user info with permissions
+        res.json({
+            status: "Success",
+            user: {
+                id: user._id,
+                username: user.username,
+                fullName: user.fullName,
+                email: user.email,
+                role: user.role,
+                permissions: user.permissions
+            }
+        });
     } catch (error) {
         console.error('Login error:', error);
-        res.status(500).json({ error: 'Login failed', details: error.message });
+        res.status(500).json({ status: "Error", message: "Login failed", details: error.message });
     }
 });
 
@@ -457,6 +500,183 @@ app.delete('/api/delete-quotation/:id', async (req, res) => {
     try {
         await QuotationModel.findByIdAndDelete(req.params.id);
         res.json({ status: 'Success' });
+    } catch (err) {
+        res.status(500).json({ status: 'Error', error: err.message });
+    }
+});
+
+// =====================================================
+// USER MANAGEMENT APIs
+// =====================================================
+
+// Get all users (Admin only)
+app.get('/api/users', async (req, res) => {
+    try {
+        const users = await UserModel.find().select('-pass').sort({ createdAt: -1 });
+        res.json(users);
+    } catch (err) {
+        res.status(500).json({ status: 'Error', error: err.message });
+    }
+});
+
+// Get single user by ID
+app.get('/api/users/:id', async (req, res) => {
+    try {
+        const user = await UserModel.findById(req.params.id).select('-pass');
+        if (!user) {
+            return res.status(404).json({ status: 'Error', message: 'User not found' });
+        }
+        res.json(user);
+    } catch (err) {
+        res.status(500).json({ status: 'Error', error: err.message });
+    }
+});
+
+// Create new user (Admin only)
+app.post('/api/users', async (req, res) => {
+    try {
+        const { username, pass, fullName, email, phone, role, permissions } = req.body;
+        
+        // Check if username already exists
+        const existingUser = await UserModel.findOne({ username });
+        if (existingUser) {
+            return res.status(400).json({ status: 'Error', message: 'Username already exists' });
+        }
+        
+        // Set default permissions for admin role
+        let userPermissions = permissions;
+        if (role === 'admin') {
+            userPermissions = {
+                dashboard: true,
+                products: true,
+                addProduct: true,
+                customers: true,
+                addCustomer: true,
+                invoices: true,
+                createInvoice: true,
+                quotations: true,
+                createQuotation: true,
+                dueList: true,
+                users: true
+            };
+        }
+        
+        const newUser = await UserModel.create({
+            username,
+            pass,
+            fullName: fullName || '',
+            email: email || '',
+            phone: phone || '',
+            role: role || 'user',
+            permissions: userPermissions || {},
+            isActive: true
+        });
+        
+        // Return user without password
+        const userResponse = newUser.toObject();
+        delete userResponse.pass;
+        
+        res.json({ status: 'Success', data: userResponse });
+    } catch (err) {
+        res.status(500).json({ status: 'Error', error: err.message });
+    }
+});
+
+// Update user (Admin only)
+app.put('/api/users/:id', async (req, res) => {
+    try {
+        const { username, pass, fullName, email, phone, role, permissions, isActive } = req.body;
+        
+        const updateData = {
+            updatedAt: Date.now()
+        };
+        
+        if (username) updateData.username = username;
+        if (pass) updateData.pass = pass;
+        if (fullName !== undefined) updateData.fullName = fullName;
+        if (email !== undefined) updateData.email = email;
+        if (phone !== undefined) updateData.phone = phone;
+        if (role) updateData.role = role;
+        if (permissions) updateData.permissions = permissions;
+        if (isActive !== undefined) updateData.isActive = isActive;
+        
+        // If role changed to admin, give all permissions
+        if (role === 'admin') {
+            updateData.permissions = {
+                dashboard: true,
+                products: true,
+                addProduct: true,
+                customers: true,
+                addCustomer: true,
+                invoices: true,
+                createInvoice: true,
+                quotations: true,
+                createQuotation: true,
+                dueList: true,
+                users: true
+            };
+        }
+        
+        const updatedUser = await UserModel.findByIdAndUpdate(
+            req.params.id,
+            updateData,
+            { new: true }
+        ).select('-pass');
+        
+        if (!updatedUser) {
+            return res.status(404).json({ status: 'Error', message: 'User not found' });
+        }
+        
+        res.json({ status: 'Success', data: updatedUser });
+    } catch (err) {
+        res.status(500).json({ status: 'Error', error: err.message });
+    }
+});
+
+// Delete user (Admin only)
+app.delete('/api/users/:id', async (req, res) => {
+    try {
+        const user = await UserModel.findById(req.params.id);
+        
+        if (!user) {
+            return res.status(404).json({ status: 'Error', message: 'User not found' });
+        }
+        
+        // Prevent deleting the last admin
+        if (user.role === 'admin') {
+            const adminCount = await UserModel.countDocuments({ role: 'admin' });
+            if (adminCount <= 1) {
+                return res.status(400).json({ 
+                    status: 'Error', 
+                    message: 'Cannot delete the last admin user' 
+                });
+            }
+        }
+        
+        await UserModel.findByIdAndDelete(req.params.id);
+        res.json({ status: 'Success', message: 'User deleted successfully' });
+    } catch (err) {
+        res.status(500).json({ status: 'Error', error: err.message });
+    }
+});
+
+// Toggle user active status
+app.patch('/api/users/:id/toggle-active', async (req, res) => {
+    try {
+        const user = await UserModel.findById(req.params.id);
+        
+        if (!user) {
+            return res.status(404).json({ status: 'Error', message: 'User not found' });
+        }
+        
+        user.isActive = !user.isActive;
+        user.updatedAt = Date.now();
+        await user.save();
+        
+        const userResponse = user.toObject();
+        delete userResponse.pass;
+        
+        res.json({ status: 'Success', data: userResponse });
     } catch (err) {
         res.status(500).json({ status: 'Error', error: err.message });
     }

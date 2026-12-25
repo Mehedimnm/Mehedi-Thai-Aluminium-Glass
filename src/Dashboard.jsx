@@ -14,6 +14,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart as RechartsPie, Pie, Cell, BarChart, Bar
 } from 'recharts';
+import { getUserData, hasPermission } from './utils/permissions';
 
 const Dashboard = ({ onLogout }) => {
   const location = useLocation();
@@ -321,18 +322,22 @@ const Dashboard = ({ onLogout }) => {
   };
 
   // Menu Items
-  const menuItems = [
-    { id: 'Dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
-    { id: 'Manage Products', label: 'Inventory', icon: Package, path: '/products' },
-    { id: 'Add Products', label: 'Add Product', icon: PackagePlus, path: '/add-product' },
-    { id: 'Total Customers', label: 'Clients', icon: Users, path: '/customers' },
-    { id: 'Add Customer', label: 'Add Client', icon: UserPlus, path: '/add-customer' },
-    { id: 'Create Invoice', label: 'New Invoice', icon: FileText, path: '/create-invoice' },
-    { id: 'View Invoices', label: 'Invoices', icon: Receipt, path: '/invoices' },
-    { id: 'Create Quotation', label: 'New Estimate', icon: FileSpreadsheet, path: '/create-quotation' },
-    { id: 'View Quotations', label: 'Estimates', icon: Files, path: '/quotations' },
-    { id: 'Due List', label: 'Due Collection', icon: Wallet, path: '/due-list' },
+  const allMenuItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard', permission: 'dashboard' },
+    { id: 'products', label: 'Inventory', icon: Package, path: '/products', permission: 'products' },
+    { id: 'addProduct', label: 'Add Product', icon: PackagePlus, path: '/add-product', permission: 'addProduct' },
+    { id: 'customers', label: 'Clients', icon: Users, path: '/customers', permission: 'customers' },
+    { id: 'addCustomer', label: 'Add Client', icon: UserPlus, path: '/add-customer', permission: 'addCustomer' },
+    { id: 'createInvoice', label: 'New Invoice', icon: FileText, path: '/create-invoice', permission: 'createInvoice' },
+    { id: 'invoices', label: 'Invoices', icon: Receipt, path: '/invoices', permission: 'invoices' },
+    { id: 'createQuotation', label: 'New Estimate', icon: FileSpreadsheet, path: '/create-quotation', permission: 'createQuotation' },
+    { id: 'quotations', label: 'Estimates', icon: Files, path: '/quotations', permission: 'quotations' },
+    { id: 'dueList', label: 'Due Collection', icon: Wallet, path: '/due-list', permission: 'dueList' },
+    { id: 'users', label: 'User Management', icon: Shield, path: '/users', permission: 'users' },
   ];
+
+  // Filter menu items based on user permissions
+  const menuItems = allMenuItems.filter(item => hasPermission(item.permission));
 
   // Tooltip
   const CustomTooltip = ({ active, payload, label }) => {

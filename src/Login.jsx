@@ -128,7 +128,9 @@ const Login = ({ onLogin }) => {
     try {
       // ✅ শুধুমাত্র এই লাইনটি ফিক্স করা হয়েছে (/login -> /api/login)
       const res = await axios.post('/api/login', formData);
-      if (res.data === 'Success') {
+      if (res.data.status === 'Success') {
+        // Save user data to localStorage
+        localStorage.setItem('userData', JSON.stringify(res.data.user));
         showToast('success', 'Login successful! Redirecting...');
         setTimeout(() => onLogin(), 1500);
       } else {
