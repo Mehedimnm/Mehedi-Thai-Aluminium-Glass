@@ -96,7 +96,7 @@ const WindowMeasurement = () => {
                     <p className="text-sm font-bold text-slate-500">{unit}</p>
                 </div>
                 {pieces && (
-                    <p className="text-xs text-slate-500 mt-1 font-medium">{pieces}</p>
+                    <p className="text-lg text-red-600 mt-2 font-black">{pieces}</p>
                 )}
             </div>
         );
@@ -269,13 +269,13 @@ const WindowMeasurement = () => {
                                         <MeasurementCard 
                                             label="S/Top" 
                                             value={result.measurements.s_top}
-                                            pieces="(2 pieces)"
+                                            pieces="(২ পিছ)"
                                             warning={result.warnings.s_top_bottom}
                                         />
                                         <MeasurementCard 
                                             label="S/Bottom" 
                                             value={result.measurements.s_bottom}
-                                            pieces="(2 pieces)"
+                                            pieces="(২ পিছ)"
                                             warning={result.warnings.s_top_bottom}
                                         />
                                     </div>
@@ -288,13 +288,13 @@ const WindowMeasurement = () => {
                                         <MeasurementCard 
                                             label="S/Lock" 
                                             value={result.measurements.s_lock}
-                                            pieces="(2 pieces)"
+                                            pieces="(২ পিছ)"
                                             warning={result.warnings.lock}
                                         />
                                         <MeasurementCard 
                                             label="I/Lock" 
                                             value={result.measurements.i_lock}
-                                            pieces="(2 pieces)"
+                                            pieces="(২ পিছ)"
                                             warning={result.warnings.lock}
                                         />
                                     </div>
@@ -314,9 +314,11 @@ const WindowMeasurement = () => {
                                             />
                                         ) : (
                                             <div className="bg-white border-2 border-green-300 rounded-xl p-4">
-                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-2">Glass Height</p>
-                                                <p className="text-2xl font-black text-green-900">{result.measurements.glass_height} mm</p>
-                                                <p className="text-sm text-green-700 mt-2 font-bold">({result.measurements.glass_height_suta})</p>
+                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-3">Glass Height</p>
+                                                <div className="space-y-2">
+                                                    <p className="text-3xl font-black text-green-900">{result.measurements.glass_height_suta}</p>
+                                                    <p className="text-sm text-green-700 font-medium">({result.measurements.glass_height} mm)</p>
+                                                </div>
                                             </div>
                                         )}
                                         
@@ -327,9 +329,11 @@ const WindowMeasurement = () => {
                                             />
                                         ) : (
                                             <div className="bg-white border-2 border-green-300 rounded-xl p-4">
-                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-2">Glass Length</p>
-                                                <p className="text-2xl font-black text-green-900">{result.measurements.glass_length} mm</p>
-                                                <p className="text-sm text-green-700 mt-2 font-bold">({result.measurements.glass_length_suta})</p>
+                                                <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-3">Glass Length</p>
+                                                <div className="space-y-2">
+                                                    <p className="text-3xl font-black text-green-900">{result.measurements.glass_length_suta}</p>
+                                                    <p className="text-sm text-green-700 font-medium">({result.measurements.glass_length} mm)</p>
+                                                </div>
                                             </div>
                                         )}
                                     </div>

@@ -557,9 +557,9 @@ app.post('/api/calculate-window', async (req, res) => {
             }
             
             if (suta === 0) {
-                return `${finalWhole} inch`;
+                return `${finalWhole} ইঞ্চি`;
             }
-            return `${finalWhole}.${suta} suta`;
+            return `${finalWhole}.${suta} সুতা`;
         };
 
         // Calculate measurements
