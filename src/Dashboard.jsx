@@ -722,7 +722,7 @@ const Dashboard = ({ onLogout }) => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans text-gray-800 overflow-hidden relative">
+    <div className="premium-shell min-h-screen flex font-sans overflow-hidden relative">
       <AnimatePresence>
         {toast && (
           <motion.div

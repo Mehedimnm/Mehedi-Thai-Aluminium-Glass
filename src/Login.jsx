@@ -131,6 +131,7 @@ const Login = ({ onLogin }) => {
       if (res.data.status === 'Success') {
         // Save user data to localStorage
         localStorage.setItem('userData', JSON.stringify(res.data.user));
+        localStorage.setItem('authToken', res.data.token);
         showToast('success', 'Login successful! Redirecting...');
         setTimeout(() => onLogin(), 1500);
       } else {
@@ -147,7 +148,7 @@ const Login = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f1f5f9] relative overflow-hidden font-sans p-4">
+    <div className="premium-login min-h-screen flex items-center justify-center relative overflow-hidden font-sans p-4">
       
       {/* Toast Notification */}
       <AnimatePresence>

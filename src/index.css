@@ -329,3 +329,203 @@ input:focus {
   outline: 0 !important;
   outline-offset: 0 !important;
 }
+
+
+/* =========================================
+   PREMIUM DARK / GLASSMORPHISM APP SHELL
+   Scoped to the authenticated workspace.
+   Print routes and invoice templates stay untouched.
+========================================= */
+.premium-shell {
+  --app-bg: #080d18;
+  --app-panel: rgba(17, 26, 43, .78);
+  --app-panel-strong: rgba(20, 31, 51, .94);
+  --app-border: rgba(148, 163, 184, .15);
+  --app-text: #e8eef8;
+  --app-muted: #91a0b8;
+  --app-accent: #38bdf8;
+  min-height: 100vh;
+  color: var(--app-text) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(14, 116, 144, .16), transparent 34%),
+    radial-gradient(ellipse at 92% 10%, rgba(79, 70, 229, .13), transparent 30%),
+    var(--app-bg) !important;
+}
+.premium-shell aside,
+.premium-shell aside > div,
+.premium-shell header {
+  color: var(--app-text) !important;
+  background: rgba(11, 18, 32, .82) !important;
+  border-color: var(--app-border) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+.premium-shell aside {
+  border-right: 1px solid var(--app-border) !important;
+  box-shadow: 18px 0 48px rgba(0,0,0,.18);
+}
+.premium-shell header {
+  border-bottom: 1px solid var(--app-border) !important;
+  box-shadow: 0 10px 35px rgba(0,0,0,.12);
+}
+.premium-shell main {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+.premium-shell main > * {
+  animation: premium-rise .42s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes premium-rise {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.premium-shell [class~="bg-white"],
+.premium-shell [class~="bg-slate-50"],
+.premium-shell [class~="bg-gray-50"] {
+  background: var(--app-panel) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.13);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.premium-shell [class~="bg-slate-100"],
+.premium-shell [class~="bg-gray-100"],
+.premium-shell [class~="bg-slate-200"] {
+  background: rgba(148,163,184,.10) !important;
+  border-color: var(--app-border) !important;
+}
+.premium-shell [class~="text-slate-900"],
+.premium-shell [class~="text-slate-800"],
+.premium-shell [class~="text-slate-700"],
+.premium-shell [class~="text-gray-800"],
+.premium-shell [class~="text-gray-900"] { color: #edf4ff !important; }
+.premium-shell [class~="text-slate-600"],
+.premium-shell [class~="text-slate-500"],
+.premium-shell [class~="text-gray-600"] { color: #a8b5c9 !important; }
+.premium-shell [class~="text-slate-400"],
+.premium-shell [class~="text-gray-400"] { color: #7f90aa !important; }
+.premium-shell [class~="border-slate-100"],
+.premium-shell [class~="border-slate-200"],
+.premium-shell [class~="border-slate-200/60"],
+.premium-shell [class~="border-gray-100"],
+.premium-shell [class~="border-gray-200"] { border-color: var(--app-border) !important; }
+.premium-shell [class~="hover:bg-slate-50"]:hover,
+.premium-shell [class~="hover:bg-slate-100"]:hover,
+.premium-shell [class~="hover:bg-gray-50"]:hover { background: rgba(56,189,248,.08) !important; }
+.premium-shell aside nav button[class*="bg-slate-900"] {
+  background: linear-gradient(110deg, #0e7490, #2563eb) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 26px rgba(14,116,144,.24) !important;
+}
+.premium-shell aside nav button:not([class*="bg-slate-900"]) {
+  color: #9aabc2 !important;
+}
+.premium-shell aside nav button:not([class*="bg-slate-900"]):hover {
+  color: #e7f6ff !important;
+  background: rgba(56,189,248,.08) !important;
+}
+.premium-shell aside nav button > div {
+  background: rgba(148,163,184,.10) !important;
+}
+.premium-shell aside nav button[class*="bg-slate-900"] > div {
+  background: rgba(255,255,255,.17) !important;
+}
+.premium-shell aside button[class*="bg-red-50"] {
+  background: rgba(239,68,68,.10) !important;
+  border-color: rgba(248,113,113,.20) !important;
+  color: #fca5a5 !important;
+}
+.premium-shell input:not([type="checkbox"]):not([type="radio"]),
+.premium-shell textarea,
+.premium-shell select {
+  background: rgba(7,14,27,.72) !important;
+  border: 1px solid rgba(148,163,184,.22) !important;
+  color: #e8eef8 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.16) !important;
+}
+.premium-shell input::placeholder,
+.premium-shell textarea::placeholder { color: #71829d !important; }
+.premium-shell input:focus,
+.premium-shell textarea:focus,
+.premium-shell select:focus {
+  border-color: rgba(56,189,248,.72) !important;
+  box-shadow: 0 0 0 3px rgba(56,189,248,.12) !important;
+}
+.premium-shell table { color: #dce7f6 !important; }
+.premium-shell thead,
+.premium-shell [class*="bg-slate-50"] thead {
+  background: rgba(56,189,248,.07) !important;
+}
+.premium-shell tr { border-color: var(--app-border) !important; }
+.premium-shell tbody tr:hover { background: rgba(56,189,248,.055) !important; }
+.premium-shell [class*="shadow-"] { --tw-shadow-color: rgba(0,0,0,.22); }
+.premium-shell button[class*="bg-slate-900"],
+.premium-shell a[class*="bg-slate-900"] {
+  background: linear-gradient(115deg, #0e7490, #2563eb) !important;
+  color: #fff !important;
+  border-color: rgba(125,211,252,.22) !important;
+}
+.premium-shell button[class*="bg-slate-900"]:hover,
+.premium-shell a[class*="bg-slate-900"]:hover { filter: brightness(1.12); }
+.premium-shell .recharts-cartesian-grid line { stroke: rgba(148,163,184,.12) !important; }
+.premium-shell .recharts-text { fill: #8fa1ba !important; }
+.premium-shell .recharts-tooltip-wrapper > div {
+  background: #111c30 !important;
+  border: 1px solid var(--app-border) !important;
+  color: #e8eef8 !important;
+  border-radius: 12px !important;
+}
+@media (max-width: 767px) {
+  .premium-shell main { padding: 1rem !important; }
+  .premium-shell header { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-shell main > * { animation: none !important; }
+}
+
+
+/* Matching premium sign-in surface */
+.premium-login {
+  color: #e8eef8;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(8,145,178,.22), transparent 34%),
+    radial-gradient(ellipse at 88% 82%, rgba(79,70,229,.20), transparent 32%),
+    #080d18 !important;
+}
+.premium-login > .absolute {
+  opacity: .42;
+  filter: blur(110px);
+}
+.premium-login > div[class*="max-w-"] > div {
+  background: rgba(15,24,41,.78) !important;
+  border: 1px solid rgba(148,163,184,.18) !important;
+  box-shadow: 0 32px 90px rgba(0,0,0,.42) !important;
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}
+.premium-login h1 { color: #f1f7ff !important; }
+.premium-login label { color: #9aabc2 !important; }
+.premium-login input {
+  color: #edf5ff !important;
+  caret-color: #38bdf8;
+}
+.premium-login input::placeholder { color: #71829d !important; }
+.premium-login form > div > div {
+  background: rgba(7,14,27,.72) !important;
+  border: 1px solid rgba(148,163,184,.18);
+}
+.premium-login form > div > div:focus-within {
+  border-color: rgba(56,189,248,.65);
+  box-shadow: 0 0 0 3px rgba(56,189,248,.10);
+}
+.premium-login button[type="submit"] {
+  background: linear-gradient(110deg,#0e7490,#2563eb) !important;
+  box-shadow: 0 14px 30px rgba(37,99,235,.24) !important;
+}
+.premium-login button[type="submit"]:hover { filter: brightness(1.12); }
+.premium-login [class*="border-t"] { border-color: rgba(148,163,184,.16) !important; }
+.premium-login [class*="text-slate-700"] { color: #dbeafe !important; }
+.premium-login [class*="text-slate-500"],
+.premium-login [class*="text-slate-400"] { color: #91a0b8 !important; }
