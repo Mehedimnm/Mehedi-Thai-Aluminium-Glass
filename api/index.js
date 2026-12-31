@@ -36,6 +36,16 @@ function hashPassword(password) {
     const separator = String.fromCharCode(36);
     return ['scrypt', salt, crypto.scryptSync(password, salt, 64).toString('hex')].join(separator);
 }
+function verifyPassword(password, storedValue) {
+    if (typeof storedValue !== 'string') return false;
+    const separator = String.fromCharCode(36);
+    if (!storedValue.startsWith('scrypt' + separator)) return storedValue === password;
+    const parts = storedValue.split(separator);
+    if (!parts[1] || !parts[2]) return false;
+    const stored = Buffer.from(parts[2], 'hex');
+    const derived = Buffer.from(crypto.scryptSync(password, parts[1], 64).toString('hex'), 'hex');
+    return stored.length === derived.length && crypto.timingSafeEqual(stored, derived);
+}
 function createSessionToken(user) {
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
     const now = Math.floor(Date.now() / 1000);
@@ -303,23 +313,10 @@ app.post('/api/login', async (req, res) => {
             return res.status(401).json({ status: 'Error', message: 'Invalid username or password' });
         }
 
-        const separator = String.fromCharCode(36);
-        const isHashed = typeof user.pass === 'string' && user.pass.startsWith('scrypt' + separator);
-        let passwordValid = false;
-        if (isHashed) {
-            const parts = user.pass.split(separator);
-            const salt = parts[1];
-            const storedHex = parts[2] || '';
-            const derivedHex = crypto.scryptSync(password, salt, 64).toString('hex');
-            const stored = Buffer.from(storedHex, 'hex');
-            const derived = Buffer.from(derivedHex, 'hex');
-            passwordValid = stored.length === derived.length && crypto.timingSafeEqual(stored, derived);
-        } else {
-            passwordValid = user.pass === password;
-            if (passwordValid) {
-                user.pass = hashPassword(password);
-                await user.save();
-            }
+        const passwordValid = verifyPassword(password, user.pass);
+        if (passwordValid && !String(user.pass).startsWith('scrypt' + String.fromCharCode(36))) {
+            user.pass = hashPassword(password);
+            await user.save();
         }
         if (!passwordValid) {
             return res.status(401).json({ status: 'Error', message: 'Invalid username or password' });
@@ -396,7 +393,7 @@ app.put('/api/change-password', async (req, res) => {
         
         if (!user) return res.status(404).json({ error: 'User not found' });
         
-        if (user.pass !== currentPassword) {
+        if (!verifyPassword(currentPassword, user.pass)) {
             return res.status(400).json({ error: 'Current password is incorrect' });
         }
         
