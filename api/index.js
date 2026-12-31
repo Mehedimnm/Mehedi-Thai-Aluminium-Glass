@@ -33,9 +33,13 @@ function sessionSecret() {
 }
 function hashPassword(password) {
     const salt = crypto.randomBytes(16).toString('hex');
-    return 'scrypt
+    const separator = String.fromCharCode(36);
+    return ['scrypt', salt, crypto.scryptSync(password, salt, 64).toString('hex')].join(separator);
+}
+function createSessionToken(user) {
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-    const payload = Buffer.from(JSON.stringify({ sub: String(user._id), iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })).toString('base64url');
+    const now = Math.floor(Date.now() / 1000);
+    const payload = Buffer.from(JSON.stringify({ sub: String(user._id), iat: now, exp: now + SESSION_TTL_SECONDS })).toString('base64url');
     const unsigned = header + '.' + payload;
     const signature = crypto.createHmac('sha256', sessionSecret()).update(unsigned).digest('base64url');
     return unsigned + '.' + signature;
@@ -235,7 +239,8 @@ app.use(async (req, res, next) => {
 app.use('/api', async (req, res, next) => {
     if (req.path === '/login' || req.path === '/') return next();
     try {
-        const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+        const authorization = req.headers.authorization || '';
+        const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : authorization;
         const session = verifySessionToken(token);
         if (!session) return res.status(401).json({ status: 'Error', message: 'Authentication required' });
         const user = await UserModel.findById(session.sub).select('-pass');
@@ -1806,8 +1811,6 @@ app.patch('/api/users/:id/toggle-active', async (req, res) => {
 
 // Export for Vercel serverless
 module.exports = app;
- + crypto.scryptSync(password, salt, 64).toString('hex');
-}
 function createSessionToken(user) {
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
     const payload = Buffer.from(JSON.stringify({ sub: String(user._id), iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })).toString('base64url');
