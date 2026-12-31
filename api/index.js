@@ -290,20 +290,52 @@ app.get('/api', (req, res) => {
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
-        const user = await UserModel.findOne({ username: username });
-        
-        if (!user) {
-            return res.json({ status: "Error", message: "User not found" });
+        if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+            return res.status(400).json({ status: 'Error', message: 'Username and password are required' });
         }
-        
-        if (!user.isActive) {
-            return res.status(403).json({ status: "Error", message: "Account is deactivated" });
+        const user = await UserModel.findOne({ username: username.trim() });
+        if (!user || !user.isActive) {
+            return res.status(401).json({ status: 'Error', message: 'Invalid username or password' });
         }
 
-        const isHashed = typeof user.pass === 'string' && user.pass.startsWith('scrypt
+        const separator = String.fromCharCode(36);
+        const isHashed = typeof user.pass === 'string' && user.pass.startsWith('scrypt' + separator);
+        let passwordValid = false;
+        if (isHashed) {
+            const parts = user.pass.split(separator);
+            const salt = parts[1];
+            const storedHex = parts[2] || '';
+            const derivedHex = crypto.scryptSync(password, salt, 64).toString('hex');
+            const stored = Buffer.from(storedHex, 'hex');
+            const derived = Buffer.from(derivedHex, 'hex');
+            passwordValid = stored.length === derived.length && crypto.timingSafeEqual(stored, derived);
+        } else {
+            passwordValid = user.pass === password;
+            if (passwordValid) {
+                user.pass = hashPassword(password);
+                await user.save();
+            }
+        }
+        if (!passwordValid) {
+            return res.status(401).json({ status: 'Error', message: 'Invalid username or password' });
+        }
+
+        const token = createSessionToken(user);
+        return res.json({
+            status: 'Success',
+            token,
+            user: {
+                id: user._id,
+                username: user.username,
+                fullName: user.fullName,
+                email: user.email,
+                role: user.role,
+                permissions: user.permissions
+            }
+        });
     } catch (error) {
-        console.error('Login error:', error);
-        res.status(500).json({ status: "Error", message: "Login failed", details: error.message });
+        console.error('Login error:', error.message);
+        return res.status(500).json({ status: 'Error', message: 'Login failed' });
     }
 });
 
