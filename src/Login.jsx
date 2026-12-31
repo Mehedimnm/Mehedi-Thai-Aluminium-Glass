@@ -131,6 +131,7 @@ const Login = ({ onLogin }) => {
       if (res.data.status === 'Success') {
         // Save user data to localStorage
         localStorage.setItem('userData', JSON.stringify(res.data.user));
+        localStorage.setItem('authToken', res.data.token);
         showToast('success', 'Login successful! Redirecting...');
         setTimeout(() => onLogin(), 1500);
       } else {
