@@ -363,9 +363,8 @@ app.put('/api/change-password', async (req, res) => {
             return res.status(400).json({ error: 'Current password is incorrect' });
         }
         
-        const salt = crypto.randomBytes(16).toString('hex');
-        user.pass = 'scrypt
-        
+        user.pass = hashPassword(newPassword);
+        await user.save();
         res.json({ message: 'Password changed successfully' });
     } catch (error) {
         res.status(500).json({ error: 'Failed to change password' });
