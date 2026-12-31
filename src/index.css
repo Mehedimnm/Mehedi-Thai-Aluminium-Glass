@@ -484,3 +484,48 @@ input:focus {
 @media (prefers-reduced-motion: reduce) {
   .premium-shell main > * { animation: none !important; }
 }
+
+
+/* Matching premium sign-in surface */
+.premium-login {
+  color: #e8eef8;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(8,145,178,.22), transparent 34%),
+    radial-gradient(ellipse at 88% 82%, rgba(79,70,229,.20), transparent 32%),
+    #080d18 !important;
+}
+.premium-login > .absolute {
+  opacity: .42;
+  filter: blur(110px);
+}
+.premium-login > div[class*="max-w-"] > div {
+  background: rgba(15,24,41,.78) !important;
+  border: 1px solid rgba(148,163,184,.18) !important;
+  box-shadow: 0 32px 90px rgba(0,0,0,.42) !important;
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}
+.premium-login h1 { color: #f1f7ff !important; }
+.premium-login label { color: #9aabc2 !important; }
+.premium-login input {
+  color: #edf5ff !important;
+  caret-color: #38bdf8;
+}
+.premium-login input::placeholder { color: #71829d !important; }
+.premium-login form > div > div {
+  background: rgba(7,14,27,.72) !important;
+  border: 1px solid rgba(148,163,184,.18);
+}
+.premium-login form > div > div:focus-within {
+  border-color: rgba(56,189,248,.65);
+  box-shadow: 0 0 0 3px rgba(56,189,248,.10);
+}
+.premium-login button[type="submit"] {
+  background: linear-gradient(110deg,#0e7490,#2563eb) !important;
+  box-shadow: 0 14px 30px rgba(37,99,235,.24) !important;
+}
+.premium-login button[type="submit"]:hover { filter: brightness(1.12); }
+.premium-login [class*="border-t"] { border-color: rgba(148,163,184,.16) !important; }
+.premium-login [class*="text-slate-700"] { color: #dbeafe !important; }
+.premium-login [class*="text-slate-500"],
+.premium-login [class*="text-slate-400"] { color: #91a0b8 !important; }
