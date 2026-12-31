@@ -242,6 +242,32 @@ app.use('/api', async (req, res, next) => {
         if (req.path.startsWith('/users') && user.role !== 'admin') {
             return res.status(403).json({ status: 'Error', message: 'Administrator access required' });
         }
+
+        const routePermissions = [
+            [/^\\/products$/, 'GET', 'products'],
+            [/^\\/add-product$/, 'POST', 'addProduct'],
+            [/^\\/update-product\\//, 'PUT', 'addProduct'],
+            [/^\\/delete-product\\//, 'DELETE', 'addProduct'],
+            [/^\\/customers$/, 'GET', 'customers'],
+            [/^\\/add-customer$/, 'POST', 'addCustomer'],
+            [/^\\/update-customer\\//, 'PUT', 'addCustomer'],
+            [/^\\/delete-customer\\//, 'DELETE', 'addCustomer'],
+            [/^\\/invoices$/, 'GET', 'invoices'],
+            [/^\\/due-invoices$/, 'GET', 'dueList'],
+            [/^\\/create-invoice$/, 'POST', 'createInvoice'],
+            [/^\\/update-invoice\\//, 'PUT', 'createInvoice'],
+            [/^\\/delete-invoice\\//, 'DELETE', 'invoices'],
+            [/^\\/quotations$/, 'GET', 'quotations'],
+            [/^\\/create-quotation$/, 'POST', 'createQuotation'],
+            [/^\\/update-quotation\\//, 'PUT', 'createQuotation'],
+            [/^\\/delete-quotation\\//, 'DELETE', 'quotations'],
+            [/^\\/calculate-window$/, 'POST', 'windowMeasurement']
+        ];
+        const matchedRoute = routePermissions.find(([pattern, method]) => pattern.test(req.path) && method === req.method);
+        const permission = matchedRoute?.[2];
+        if (user.role !== 'admin' && permission && user.permissions?.[permission] !== true) {
+            return res.status(403).json({ status: 'Error', message: 'You do not have permission to perform this action' });
+        }
         next();
     } catch (error) {
         console.error('Authentication middleware error:', error.message);
